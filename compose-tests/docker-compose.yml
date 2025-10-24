@@ -1,0 +1,26 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: pgdemo
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: adminpw
+      POSTGRES_DB: bizdb
+    ports:
+      - 5433:5432
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+  evaluator:
+    build:
+      context: ../evaluator
+      dockerfile: Dockerfile
+    depends_on:
+      - postgres
+    environment:
+      DB_DSN: postgresql://admin:adminpw@postgres:5432/bizdb
+    ports:
+      - 8001:8001
+
+volumes:
+  pgdata:
